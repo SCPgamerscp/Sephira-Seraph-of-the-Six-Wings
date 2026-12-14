@@ -134,10 +134,8 @@ public class SephiraCombatEvents {
         if (target == null || target.level().isClientSide) return;
         MobEffect effect = ModEffects.MAGIC_VULNERABILITY.get();
         MobEffectInstance existing = target.getEffect(effect);
-        int add = Math.max(1, stacksToAdd);
-        int nextAmp = existing == null
-                ? Math.min(SephiraDamageCalculator.MAX_MAGIC_VULNERABILITY_LEVEL - 1, add - 1)
-                : Math.min(SephiraDamageCalculator.MAX_MAGIC_VULNERABILITY_LEVEL - 1, existing.getAmplifier() + add);
+        int nextAmp = SephiraDamageCalculator.stackedMagicVulnerabilityAmplifier(
+                existing == null ? -1 : existing.getAmplifier(), stacksToAdd);
         int finalDuration = existing == null ? durationTicks : Math.max(durationTicks, existing.getDuration());
         applySephiraDebuff(target, new MobEffectInstance(effect, finalDuration, nextAmp, false, true, true), source);
     }
@@ -165,7 +163,7 @@ public class SephiraCombatEvents {
         if (attacker instanceof LivingEntity livingAttacker && livingAttacker != victim) {
             MobEffectInstance mightInst = livingAttacker.getEffect(ModEffects.SERAPHIC_MIGHT.get());
             if (mightInst != null) {
-                amount = SephiraDamageCalculator.computeModifiedAttackDamage(amount, mightInst.getAmplifier() + 1);
+                amount = SephiraDamageCalculator.computeModifiedAttackDamage(amount, SephiraDamageCalculator.levelFromAmplifier(mightInst.getAmplifier()));
             }
         }
 
@@ -178,7 +176,7 @@ public class SephiraCombatEvents {
             amount = SephiraDamageCalculator.applySephiraPassiveReduction(amount, bypass);
             MobEffectInstance aegisInst = victim.getEffect(ModEffects.SERAPHIC_AEGIS.get());
             if (aegisInst != null) {
-                amount = SephiraDamageCalculator.applySeraphicAegisReduction(amount, aegisInst.getAmplifier() + 1, bypass);
+                amount = SephiraDamageCalculator.applySeraphicAegisReduction(amount, SephiraDamageCalculator.levelFromAmplifier(aegisInst.getAmplifier()), bypass);
             }
             event.setAmount(amount);
             return;
@@ -195,7 +193,7 @@ public class SephiraCombatEvents {
         // 3. Debuff multiplicative damage scaling (Divine Punishment x Magic Vulnerability) on Players AND Mobs + Gear mitigation
         boolean hasDivine = victim.hasEffect(ModEffects.DIVINE_PUNISHMENT.get());
         MobEffectInstance vulnInst = victim.getEffect(ModEffects.MAGIC_VULNERABILITY.get());
-        int vulnLevel = vulnInst != null ? (vulnInst.getAmplifier() + 1) : 0;
+        int vulnLevel = vulnInst != null ? SephiraDamageCalculator.levelFromAmplifier(vulnInst.getAmplifier()) : 0;
         boolean isMagic = SephiraDamageCalculator.isMagicDamage(event.getSource());
 
         if (hasDivine || (isMagic && (vulnLevel > 0 || gearCount > 0))) {
@@ -211,7 +209,7 @@ public class SephiraCombatEvents {
         // 4. Victim's Seraphic Aegis potion (multiplicative 99% reduction per level, max Lv3 -> 99.9999%)
         MobEffectInstance aegisInst = victim.getEffect(ModEffects.SERAPHIC_AEGIS.get());
         if (aegisInst != null) {
-            amount = SephiraDamageCalculator.applySeraphicAegisReduction(amount, aegisInst.getAmplifier() + 1, bypass);
+            amount = SephiraDamageCalculator.applySeraphicAegisReduction(amount, SephiraDamageCalculator.levelFromAmplifier(aegisInst.getAmplifier()), bypass);
         }
 
         event.setAmount(amount);
@@ -223,7 +221,7 @@ public class SephiraCombatEvents {
         if (entity.level().isClientSide) return;
         MobEffectInstance vitalityInst = entity.getEffect(ModEffects.SERAPHIC_VITALITY.get());
         if (vitalityInst != null) {
-            float boosted = SephiraDamageCalculator.computeModifiedHealing(event.getAmount(), vitalityInst.getAmplifier() + 1);
+            float boosted = SephiraDamageCalculator.computeModifiedHealing(event.getAmount(), SephiraDamageCalculator.levelFromAmplifier(vitalityInst.getAmplifier()));
             event.setAmount(boosted);
         }
     }

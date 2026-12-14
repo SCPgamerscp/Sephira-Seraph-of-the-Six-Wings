@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *  - Sephira permanent 95% damage reduction (except BYPASSES_INVULNERABILITY)
  *  - Multiplicative damage scaling table for Lance of Longinus (base 10), Sun Strike (base 15), and God Spark (base 20/tick)
  *  - Sephira Halo / Six Wings magic resistance mitigation
- *  - Seraphic Aegis potion: multiplicative 99% damage reduction per level (max Lv3 -> 0.01^3)
- *  - Seraphic Vitality potion: 5x * level healing multiplier (max Lv3 -> 15x)
- *  - Seraphic Might potion: 5x * level attack damage multiplier (max Lv3 -> 15x)
+ *  - Seraphic Aegis potion: multiplicative 99% damage reduction per level
+ *  - Seraphic Vitality potion: 5x * level healing multiplier at every level
+ *  - Seraphic Might potion: 5x * level attack damage multiplier at every level
  */
 class SephiraDamageCalculatorTest {
 
@@ -62,24 +62,35 @@ class SephiraDamageCalculatorTest {
         assertEquals(100.0f, SephiraDamageCalculator.applySeraphicAegisReduction(1_000_000.0f, 2, false), 1e-4f);
         // Lv3: 99% of 99% of 99% -> 0.0001% remaining (99.9999% reduction)
         assertEquals(1.0f, SephiraDamageCalculator.applySeraphicAegisReduction(1_000_000.0f, 3, false), 1e-5f);
-        // Clamped at Lv3 even if higher amplifier is forced via /effect
-        assertEquals(1.0f, SephiraDamageCalculator.applySeraphicAegisReduction(1_000_000.0f, 5, false), 1e-5f);
+        // Higher command-applied levels continue scaling beyond the brewing tiers.
+        assertEquals(0.0001f, SephiraDamageCalculator.applySeraphicAegisReduction(1_000_000.0f, 5, false), 1e-8f);
         // Bypass invulnerability (/kill) is not reduced
         assertEquals(1_000_000.0f, SephiraDamageCalculator.applySeraphicAegisReduction(1_000_000.0f, 3, true), 1e-3f);
     }
 
     @Test
     void testSeraphicVitalityAndMightMultipliers() {
-        // Healing: 5x * level (max Lv3 -> 15x)
+        // Healing: 5x * level at every level
         assertEquals(20.0f, SephiraDamageCalculator.computeModifiedHealing(4.0f, 1), 1e-4f);
         assertEquals(40.0f, SephiraDamageCalculator.computeModifiedHealing(4.0f, 2), 1e-4f);
         assertEquals(60.0f, SephiraDamageCalculator.computeModifiedHealing(4.0f, 3), 1e-4f);
-        assertEquals(60.0f, SephiraDamageCalculator.computeModifiedHealing(4.0f, 5), 1e-4f);
+        assertEquals(100.0f, SephiraDamageCalculator.computeModifiedHealing(4.0f, 5), 1e-4f);
 
-        // Attack Damage: 5x * level (max Lv3 -> 15x)
+        // Attack Damage: 5x * level at every level
         assertEquals(50.0f, SephiraDamageCalculator.computeModifiedAttackDamage(10.0f, 1), 1e-4f);
         assertEquals(100.0f, SephiraDamageCalculator.computeModifiedAttackDamage(10.0f, 2), 1e-4f);
         assertEquals(150.0f, SephiraDamageCalculator.computeModifiedAttackDamage(10.0f, 3), 1e-4f);
-        assertEquals(150.0f, SephiraDamageCalculator.computeModifiedAttackDamage(10.0f, 5), 1e-4f);
+        assertEquals(250.0f, SephiraDamageCalculator.computeModifiedAttackDamage(10.0f, 5), 1e-4f);
+    }
+
+    @Test
+    void testMagicVulnerabilityBeyondLevelFive() {
+        assertEquals(Integer.MAX_VALUE, SephiraDamageCalculator.levelFromAmplifier(Integer.MAX_VALUE));
+        assertEquals(5, SephiraDamageCalculator.stackedMagicVulnerabilityAmplifier(4, 1));
+        assertEquals(7, SephiraDamageCalculator.stackedMagicVulnerabilityAmplifier(-1, 8));
+        assertEquals(127, SephiraDamageCalculator.stackedMagicVulnerabilityAmplifier(127, Integer.MAX_VALUE));
+        assertEquals(180, SephiraDamageCalculator.stackedMagicVulnerabilityAmplifier(180, 1));
+        assertEquals(300f, SephiraDamageCalculator.computeModifiedTargetDamage(10f, false, 6, true, 0));
+        assertEquals(10f, SephiraDamageCalculator.computeModifiedTargetDamage(10f, false, 6, false, 0));
     }
 }
