@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "FAF",
+    " B "
+  ],
+  "key": {
+    "F": {
+      "item": "sephira_boss:guf_fragment"
+    },
+    "A": {
+      "item": "minecraft:golden_apple"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "result": {
+    "item": "sephira_boss:elixir_of_guf",
+    "count": 2
+  }
+}

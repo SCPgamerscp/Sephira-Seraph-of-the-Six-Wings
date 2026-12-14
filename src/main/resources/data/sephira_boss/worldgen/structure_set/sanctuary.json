@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "sephira_boss:sanctuary",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 18,
+    "salt": 612026777
+  }
+}

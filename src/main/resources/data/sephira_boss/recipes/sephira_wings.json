@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "F F",
+    "FEF",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "item": "sephira_boss:guf_fragment"
+    },
+    "E": {
+      "item": "minecraft:elytra"
+    }
+  },
+  "result": {
+    "item": "sephira_boss:sephira_wings",
+    "count": 1
+  }
+}

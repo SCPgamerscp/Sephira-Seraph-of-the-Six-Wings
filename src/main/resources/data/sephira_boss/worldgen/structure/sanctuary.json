@@ -1,0 +1,7 @@
+{
+  "type": "sephira_boss:sanctuary",
+  "biomes": "#sephira_boss:has_structure/sanctuary",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

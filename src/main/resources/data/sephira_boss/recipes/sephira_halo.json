@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FFF",
+    "FHF",
+    "   "
+  ],
+  "key": {
+    "F": {
+      "item": "sephira_boss:guf_fragment"
+    },
+    "H": {
+      "item": "minecraft:golden_helmet"
+    }
+  },
+  "result": {
+    "item": "sephira_boss:sephira_halo",
+    "count": 1
+  }
+}

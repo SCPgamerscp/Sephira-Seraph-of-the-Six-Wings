@@ -1,0 +1,20 @@
+{
+  "bgm.phase1": {
+    "subtitle": "subtitle.sephira_boss.bgm_phase1",
+    "sounds": [
+      {
+        "name": "sephira_boss:bgm/sephira_phase1",
+        "stream": true
+      }
+    ]
+  },
+  "bgm.phase3": {
+    "subtitle": "subtitle.sephira_boss.bgm_phase3",
+    "sounds": [
+      {
+        "name": "sephira_boss:bgm/sephira_phase3",
+        "stream": true
+      }
+    ]
+  }
+}
